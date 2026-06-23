@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../repositories/order_repository.dart';
@@ -229,6 +230,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             key: const Key('phone_field'),
                             controller: _phoneController,
                             keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                            ],
                             decoration: const InputDecoration(
                               labelText: 'Phone Number',
                               prefixIcon: Icon(Icons.phone_outlined),
@@ -236,6 +241,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
                                 return 'Phone number is required';
+                              }
+                              if (value.trim().length != 10) {
+                                return 'Phone number must be exactly 10 digits';
                               }
                               return null;
                             },

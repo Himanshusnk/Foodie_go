@@ -96,4 +96,55 @@ void main() {
     expect(find.text('Phone number is required'), findsOneWidget);
     expect(find.text('Address is required'), findsOneWidget);
   });
+
+  testWidgets('checkout validation blocks invalid phone number length', (
+    tester,
+  ) async {
+    final cartProvider = CartProvider()
+      ..add(
+        const Product(
+          id: 100,
+          name: 'Test Item',
+          price: 50,
+          imagePath: '',
+          category: 'Main',
+          isBestSeller: false,
+        ),
+      );
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<CartProvider>.value(value: cartProvider),
+          Provider<OrderRepository>(create: (_) => FakeOrderRepository()),
+        ],
+        child: const MaterialApp(home: CheckoutScreen()),
+      ),
+    );
+
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
+    // Enter name and address
+    await tester.enterText(find.byKey(const Key('name_field')), 'John Doe');
+    await tester.enterText(find.byKey(const Key('address_field')), '123 Main St');
+
+    // Enter invalid phone number (too short)
+    await tester.enterText(find.byKey(const Key('phone_field')), '12345');
+    await tester.pump();
+
+    final placeOrderButton = find.byKey(const Key('place_order_button'));
+    await tester.tap(placeOrderButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Phone number must be exactly 10 digits'), findsOneWidget);
+
+    // Enter exactly 10 digits (digits only)
+    await tester.enterText(find.byKey(const Key('phone_field')), '1234567890');
+    await tester.pump();
+    await tester.tap(placeOrderButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Phone number must be exactly 10 digits'), findsNothing);
+  });
 }

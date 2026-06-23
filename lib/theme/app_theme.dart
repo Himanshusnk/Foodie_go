@@ -63,7 +63,11 @@ ThemeData buildAppTheme() {
     chipTheme: ChipThemeData(
       backgroundColor: Colors.white,
       selectedColor: const Color(0xFF6B8754),
-      labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+      labelStyle: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: Color(0xFF2C4027),
+      ),
       secondaryLabelStyle: const TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
